@@ -1,6 +1,8 @@
 import os
+import uuid
 from fastapi import FastAPI, UploadFile, File, Form
 from fastapi.staticfiles import StaticFiles
+from typing import List
 from app.services.gemini_service import generate_mannequin_image
 
 app = FastAPI()
@@ -16,28 +18,46 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 @app.post("/generate-mannequin")
 async def generate_mannequin(
-    image: UploadFile = File(...),
-    occasion: str = Form(...),
+    images: List[UploadFile] = File(...),
+    prompt: str = Form(...),
     gender: str = Form(...),
-    prompt: str = Form("")
+    style: str = Form(""),
+    variation: int = Form(0)
 ):
     try:
+        # ✅ Validation
+        if not prompt.strip():
+            return {"error": "Prompt is required"}
+
         if gender.lower() not in ["male", "female"]:
             return {"error": "gender must be male or female"}
 
-        input_path = os.path.join(UPLOAD_DIR, image.filename)
-        output_filename = f"generated_{image.filename}"
+        if len(images) == 0:
+            return {"error": "At least one image is required"}
+
+        saved_paths = []
+
+        # ✅ Save all uploaded images
+        for img in images:
+            unique_name = f"{uuid.uuid4()}_{img.filename}"
+            path = os.path.join(UPLOAD_DIR, unique_name)
+
+            with open(path, "wb") as f:
+                f.write(await img.read())
+
+            saved_paths.append(path)
+
+        # ✅ Output file
+        output_filename = f"generated_{uuid.uuid4()}.png"
         output_path = os.path.join(OUTPUT_DIR, output_filename)
 
-        with open(input_path, "wb") as f:
-            f.write(await image.read())
-
         generate_mannequin_image(
-            input_image_path=input_path,
-            occasion=occasion,
+            input_image_paths=saved_paths,
+            prompt=prompt,
             gender=gender,
-            custom_prompt=prompt,
-            output_path=output_path
+            style=style,
+            output_path=output_path,
+            variation_count=variation
         )
 
         return {
