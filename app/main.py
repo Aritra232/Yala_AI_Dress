@@ -3,7 +3,10 @@ import uuid
 from fastapi import FastAPI, UploadFile, File, Form
 from fastapi.staticfiles import StaticFiles
 from typing import List
-from app.services.gemini_service import generate_mannequin_image
+from app.services.gemini_service import (
+    generate_mannequin_image,
+    generate_title_description
+)
 
 app = FastAPI()
 
@@ -37,7 +40,7 @@ async def generate_mannequin(
 
         saved_paths = []
 
-        # ✅ Save all uploaded images
+        # ✅ Save uploaded images
         for img in images:
             unique_name = f"{uuid.uuid4()}_{img.filename}"
             path = os.path.join(UPLOAD_DIR, unique_name)
@@ -47,7 +50,7 @@ async def generate_mannequin(
 
             saved_paths.append(path)
 
-        # ✅ Output file
+        # ✅ Output image
         output_filename = f"generated_{uuid.uuid4()}.png"
         output_path = os.path.join(OUTPUT_DIR, output_filename)
 
@@ -60,9 +63,14 @@ async def generate_mannequin(
             variation_count=variation
         )
 
+        # ✅ Generate title & description
+        text_data = generate_title_description(prompt, gender, style)
+
         return {
             "message": "Generation completed",
-            "image_url": f"/static/outputs/{output_filename}"
+            "image_url": f"/static/outputs/{output_filename}",
+            "title": text_data.get("title"),
+            "description": text_data.get("description")
         }
 
     except Exception as e:

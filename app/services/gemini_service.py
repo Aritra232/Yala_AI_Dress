@@ -7,9 +7,11 @@ from io import BytesIO
 load_dotenv()
 
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-MODEL_NAME = os.getenv("MODEL_NAME", "gemini-3.1-flash-image-preview")
+IMAGE_MODEL = os.getenv("MODEL_NAME", "gemini-3.1-flash-image-preview")
+TEXT_MODEL = "gemini-2.5-flash"
 
 
+# ---------------- IMAGE GENERATION ---------------- #
 def generate_mannequin_image(
     input_image_paths,
     prompt,
@@ -18,10 +20,6 @@ def generate_mannequin_image(
     output_path,
     variation_count=0
 ):
-    """
-    Generate mannequin image from multiple clothing images.
-    """
-
     images = [Image.open(path) for path in input_image_paths]
 
     style_text = style if style else "No specific style preference"
@@ -45,25 +43,24 @@ def generate_mannequin_image(
     {style_text}
 
     Rules:
-    1. Use ALL provided clothing images in the outfit (combine them intelligently).
-    2. Preserve each clothing item's color and design.
-    3. Create a complete outfit (add missing items like pants, shoes, accessories if needed).
-    4. Ensure the outfit matches the user request.
-    5. Make the outfit fashionable and realistic.
+    1. Use ALL provided clothing images in the outfit.
+    2. Preserve clothing colors and design.
+    3. Add missing items (pants, shoes, accessories).
+    4. Match the user request.
+    5. Keep it fashionable and realistic.
     6. Use a clean studio background.
+    7. The mannequin should show its face.
 
     {variation_text}
     """
 
-    # Combine prompt + multiple images
     contents = [final_prompt] + images
 
     response = client.models.generate_content(
-        model=MODEL_NAME,
+        model=IMAGE_MODEL,
         contents=contents
     )
 
-    # Extract generated image
     for part in response.candidates[0].content.parts:
         if hasattr(part, "inline_data") and part.inline_data:
             image_bytes = part.inline_data.data
@@ -74,3 +71,58 @@ def generate_mannequin_image(
             return output_path
 
     raise Exception("No image returned from Gemini")
+
+
+# ---------------- TEXT GENERATION ---------------- #
+def generate_title_description(prompt, gender, style):
+    style_text = style if style else "No specific style preference"
+
+    text_prompt = f"""
+    Based on the following fashion request, generate:
+
+    1. A short title (3 to 5 words only)
+    2. A detailed description (15 to 20 words in one paragraph)
+
+    User request:
+    {prompt}
+
+    Gender:
+    {gender}
+
+    Style:
+    {style_text}
+
+    Rules:
+    - Title must be catchy and fashion-oriented
+    - Description must be rich, stylish, and descriptive
+    - Do NOT exceed 5 words for title
+    - Do NOT use bullet points
+    - Return strictly in JSON format:
+
+    {{
+        "title": "...",
+        "description": "..."
+    }}
+    """
+
+    response = client.models.generate_content(
+        model=TEXT_MODEL,
+        contents=text_prompt
+    )
+
+    try:
+        import json
+        text_output = response.text.strip()
+
+        # Fix possible formatting issues
+        if text_output.startswith("```"):
+            text_output = text_output.replace("```json", "").replace("```", "").strip()
+
+        data = json.loads(text_output)
+        return data
+
+    except Exception:
+        return {
+            "title": "Stylish Outfit Look",
+            "description": response.text
+        }
