@@ -3,7 +3,14 @@ import uuid
 from fastapi import FastAPI, UploadFile, File, Form
 from fastapi.staticfiles import StaticFiles
 from typing import List
-from app.services.gemini_service import generate_mannequin_image
+
+from app.services.gemini_service import (
+    generate_mannequin_image,
+    generate_title_description,
+    analyze_outfit
+)
+
+from app.services.fashion_service import get_fashion_products
 
 app = FastAPI()
 
@@ -16,7 +23,7 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 
-@app.post("/generate-mannequin")
+@app.post("/generate-mannequin/")
 async def generate_mannequin(
     images: List[UploadFile] = File(...),
     prompt: str = Form(...),
@@ -25,7 +32,6 @@ async def generate_mannequin(
     variation: int = Form(0)
 ):
     try:
-        # ✅ Validation
         if not prompt.strip():
             return {"error": "Prompt is required"}
 
@@ -37,7 +43,6 @@ async def generate_mannequin(
 
         saved_paths = []
 
-        # ✅ Save all uploaded images
         for img in images:
             unique_name = f"{uuid.uuid4()}_{img.filename}"
             path = os.path.join(UPLOAD_DIR, unique_name)
@@ -47,7 +52,6 @@ async def generate_mannequin(
 
             saved_paths.append(path)
 
-        # ✅ Output file
         output_filename = f"generated_{uuid.uuid4()}.png"
         output_path = os.path.join(OUTPUT_DIR, output_filename)
 
@@ -60,9 +64,22 @@ async def generate_mannequin(
             variation_count=variation
         )
 
+        if not os.path.exists(output_path):
+            return {"error": "Image generation failed"}
+
+        text_data = generate_title_description(prompt, gender, style)
+
+        outfit = analyze_outfit(prompt, gender, style)
+        print("OUTFIT:", outfit)
+
+        products = get_fashion_products(outfit, gender)
+
         return {
             "message": "Generation completed",
-            "image_url": f"/static/outputs/{output_filename}"
+            "image_url": f"/static/outputs/{output_filename}",
+            "title": text_data.get("title"),
+            "description": text_data.get("description"),
+            "products": products
         }
 
     except Exception as e:
