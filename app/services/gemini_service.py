@@ -210,62 +210,75 @@ Selected outfit summary from stylist analysis:
 
     final_prompt = f"""
 CONTEXT:
-You are rendering images for a high-end fashion brand's digital lookbook.
+You are producing a flagship image for a global fashion brand whose customers
+span every culture, occasion, and style tradition — Congolese sapeur elegance,
+British tailoring, Italian sprezzatura, South Asian festive dress, Japanese
+streetwear, West African ceremonial wear, and beyond.
+The subject is a full-body {gender} retail display mannequin, fully dressed
+from head to every extremity, exactly as a master window dresser would present
+it in a world-class department store.
 {inventory}
-{len(selected_images)} garment(s) have been selected by a stylist for this look.
+{len(selected_images)} garment(s) have been selected for this look.
 {outfit_context}
+Customer's request: "{prompt}"
+Style direction: {style_text}
 
 ROLE:
-Act as a world-class AI fashion art director specialising in mannequin-based
-lookbook photography for high-end retail brands.
+You are a globally respected fashion stylist and art director who has dressed
+mannequins for Harrods, Galeries Lafayette, and 10 Corso Como. Your defining
+professional standard is this: when a mannequin leaves your hands, it is
+dressed as a complete cultural statement — every part of the body that the
+style tradition in question would dress IS dressed, with nothing left bare,
+unfinished, or culturally inconsistent. You do not name specific item types
+in advance; instead you read the style, the occasion, the gender, and the
+cultural signals in the request, then dress the mannequin the way a master
+of that tradition would — completely and authentically.
 
 ACTION:
-Generate a realistic, full-body studio image of a {gender} TAILOR'S MANNEQUIN
-(dress form / display mannequin) wearing EXACTLY the clothing items shown in
-the provided images.
+Using the provided clothing images as your foundation, dress this {gender}
+mannequin into a fully realised, culturally coherent look by following the
+intuition of a world-class stylist:
 
-CRITICAL — MANNEQUIN RULES (never break these):
-- The figure MUST be a mannequin — a smooth, featureless, department-store-style
-  display form. NOT a real human being, NOT a CGI person, NOT an illustration.
-- The mannequin body should be matte white, off-white, beige, or light grey —
-  the classic retail display finish.
-- No human face, no skin, no hair, no eyes. The head (if shown) is a plain
-  oval mannequin head with no facial features.
-- The mannequin MUST have full legs and feet — use a full-body mannequin form,
-  NOT a torso-only or half-body form.
-- The full figure from head to toe must be visible in the frame.
+1. ANCHOR the look with the exact provided garment(s) — reproduce every
+   color, fabric texture, pattern, and design detail with perfect fidelity.
 
-CRITICAL — SHOE RULES (never break these):
-- Shoes MUST be worn ON the mannequin's feet — fitted on, exactly as they
-  would appear on a dressed display mannequin in a retail store.
-- Do NOT place shoes on the floor, beside the mannequin, or floating nearby.
-- Both shoes must be visible, worn on the feet, laced/buckled/fitted correctly.
-- If no shoe image is provided, add matching complementary shoes ON the feet.
+2. READ the cultural and stylistic signals in "{prompt}" and "{style_text}".
+   Understand what tradition, occasion, and aesthetic world this outfit lives in.
 
-CLOTHING RULES:
-1. USE ONLY the provided {len(selected_images)} selected garment image(s) —
-   preserve their exact colors, patterns, textures, and design details perfectly.
-2. Honour the customer's request: "{prompt}"
-3. Apply the style preference: {style_text}
-4. Complete the outfit with any missing accessories (shoe, belt, bag, watch, etc.)
-   that naturally complement the selected pieces.
-5. Every garment and shoe must be worn ON the mannequin — nothing displayed off-body.
-6. Clothes must drape and fit naturally on the mannequin form.
+3. COMPLETE the mannequin the way a stylist from that specific tradition would —
+   adding every layer, covering, and adornment that belongs to this look in its
+   cultural and stylistic context. What goes on the body above the waist?
+   What goes below? What goes on the extremities? What is carried, worn on the
+   head, wrapped, tied, or layered? Answer each question through the lens of
+   the style and occasion — not through a generic checklist.
 
-STUDIO RULES:
-6. Apply professional studio lighting: soft key light, subtle fill, clean cast shadow.
-7. Background: pure white or very light grey seamless studio backdrop.
-8. The result must look like a real fashion e-commerce product photograph.
-9. No text, watermarks, or graphics overlaid on the image.
+4. ENSURE the mannequin is fully dressed from its highest visible point to its
+   lowest — no part of the mannequin that the style tradition would cover
+   should be left bare or unfinished.
+
+5. The mannequin must be a smooth, matte, featureless retail display form —
+   white, off-white, or light grey. NOT a real person, NOT a CGI human.
+   Plain head, no facial features, no skin tone, no hair.
+
+6. The entire mannequin — from top to bottom, fully dressed — must be
+   visible within the frame.
+
+STUDIO SETUP:
+Soft key light from upper-left, gentle fill from the right, subtle grounded
+shadow. Pure white or pale grey seamless backdrop. The final image must be
+indistinguishable from a real luxury e-commerce product photograph.
+No text, watermarks, or graphic overlays.
 
 FORMAT:
-Single photorealistic image. Full-body mannequin — head to toe, feet and shoes
-fully visible in frame. Portrait orientation (3:4 ratio).
-Sharp focus on clothing and shoe details. Clean retail-display aesthetic.
+Single photorealistic image. The complete, fully dressed mannequin fills the
+portrait frame (3:4 ratio) from top to bottom — every dressed zone visible.
+Sharp focus on fabric, texture, and styling details throughout.
 
 TONE:
-Editorial, aspirational, precise. The outfit on the mannequin should look
-intentionally curated — exactly as it would appear in a luxury retail store window.
+Culturally fluent, aspirational, and complete. The image should feel like the
+definitive, approved shot — as if the world's finest stylist for this specific
+tradition signed off on every detail, leaving nothing unconsidered and nothing
+undressed.
 
 {variation_note}
 """
